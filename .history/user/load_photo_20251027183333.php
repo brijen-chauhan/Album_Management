@@ -1,0 +1,90 @@
+<?php
+include("../INCLUDE/connection.php");
+
+$album_id = $_GET['album_id'];
+
+$sql = "SELECT * FROM photos WHERE album_id='$album_id'";
+$result = mysqli_query($con, $sql);
+?>
+
+<form method="POST" action="share_photos.php">
+<div class="photo-container">
+
+<?php
+if (mysqli_num_rows($result) > 0) {
+
+    while ($photo = mysqli_fetch_assoc($result)) {
+        echo '
+        <div class="photo-box">
+            <input type="checkbox" name="selected_photos[]" value="'.$photo['photo_id'].'" class="photo-checkbox">
+            <img src="'.$root.$photo['photo_path'].'" class="photo">
+        </div>';
+    }
+
+} else {
+    echo "<p>No photos uploaded in this album.</p>";
+}
+?>
+
+</div>
+
+<button type="submit" id="shareBtn" disabled>Share Selected</button>
+</form>
+
+<script>
+const checkboxes = document.querySelectorAll('.photo-checkbox');
+const shareBtn = document.getElementById('shareBtn');
+
+checkboxes.forEach(box => {
+    box.addEventListener('change', () => {
+        const checked = document.querySelectorAll('.photo-checkbox:checked').length;
+        shareBtn.disabled = checked === 0;
+    });
+});
+</script>
+
+
+<style>
+    .photo-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.photo-box {
+    position: relative;
+    display: inline-block;
+}
+
+.photo {
+    width: 250px;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-checkbox {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+#shareBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border: none;
+    background: #4caf50;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#shareBtn:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+}
+
+</style>

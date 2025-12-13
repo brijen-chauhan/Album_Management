@@ -1,0 +1,30 @@
+    body {
+      
+      background-color: aquamarine;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 230px;
+    }
+    .container {
+      text-align: center;
+      background-color: antiquewhite;
+      padding: 40px;
+      border-radius: 12px;
+     
+    }
+    h1 {
+      margin-bottom: 30px;
+      color: black;
+    }
+    a {
+      display: block;
+      text-decoration: none;
+      margin: 12px 0;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+   

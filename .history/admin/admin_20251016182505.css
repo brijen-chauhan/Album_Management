@@ -1,0 +1,20 @@
+body{
+    width: 100%;
+    background-color: whitesmoke;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+ul{
+    background-color: gray;
+    width: 10%;
+    color: white;
+
+}
+a{
+    color: white;
+    font-size: 15px;
+    text-decoration: none;
+    text-align: center;
+    align-items: center;
+
+}

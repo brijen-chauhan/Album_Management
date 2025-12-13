@@ -1,0 +1,50 @@
+<?php
+$servername = "localhost";
+$username = "root";
+$password = "";
+$dbname = "Album_Management";
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+$sql = "SELECT * FROM user_master";
+$result = $conn->query($sql);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  <h2>Registered Users</h2>
+  <table border="1" cellpadding="10">
+    <tr>
+      <th>Name</th>
+      <th>contact</th>
+      <th>address</th>
+      <th>gender</th>
+      <th>email</th>
+      <th>Password</th>
+    </tr>
+    </table>
+</body>
+</html>
+<?php
+ if(mysqli_num_rows($result) > 0){
+    while($row = mysqli_fetch_assoc($result)){
+        echo"<table border='1' cellpadding='10'><tr>
+        <td>".$row['name']."</td>
+        <td>".$row['contact']."</td>
+        <td>".$row['address']."</td>
+        <td>".$row['gender']."</td>
+        <td>".$row['email']."</td>
+        <td>".$row['password']."</td>
+        </tr></table>";
+ }
+ 
+}
+else {
+      echo "<tr><td colspan='0'>No users found</td></tr>";
+    }
+?>

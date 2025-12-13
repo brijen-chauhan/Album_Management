@@ -1,0 +1,131 @@
+<?php
+include("../INCLUDE/connection.php");
+
+if (!isset($_GET['album_id'])) {
+    die("No album ID provided.");
+}
+
+$album_id = $_GET['album_id'];
+
+$sql = "SELECT * FROM photos WHERE album_id='$album_id'";
+$result = mysqli_query($con, $sql);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Photos</title>
+
+<style>
+.photo-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.photo-box {
+    position: relative;
+    cursor: pointer;
+}
+.photo {
+    width: 250px;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+    border-radius: 8px;
+}
+.photo-checkbox {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    display: none;
+}
+#selectBtn,
+#shareBtn {
+    margin-top: 20px;
+    padding: 10px 25px;
+    border: none;
+    background: #2196F3;
+    color: white;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#shareBtn {
+    display: none;
+}
+#selectBtn:active {
+    background: #1976D2;
+}
+</style>
+
+</head>
+<body>
+
+<form method="POST" action="share_photos.php">
+<input type="hidden" name="album_id" value="<?php echo $album_id; ?>">
+
+<div class="photo-container">
+
+<?php
+if (mysqli_num_rows($result) > 0) {
+    while ($photo = mysqli_fetch_assoc($result)) {
+        echo '
+        <div class="photo-box">
+            <input type="checkbox" name="selected_photos[]" value="'.$photo['photo_id'].'" class="photo-checkbox">
+            <img src="'.$root.$photo['photo_path'].'" class="photo">
+        </div>';
+    }
+} else {
+    echo "<p>No photos found in this album.</p>";
+}
+?>
+
+</div>
+
+<button type="button" id="selectBtn">Select</button>
+<select name="share_to" required>
+    <option value="">Select user</option>
+    <?php
+        $users = mysqli_query($con, "SELECT * FROM user_master WHERE user_id = '$user_id'");
+        while ($u = mysqli_fetch_assoc($users)) {
+            echo '<option value="'.$u['id'].'">'.$u['name'].' '.$u['email'].'</option>';
+        }
+    ?>
+</select>
+<button type="submit" id="shareBtn" disabled>Share Selected</button>
+
+</form>
+
+<script>
+window.onload = function() {
+    const selectBtn = document.getElementById('selectBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const photoBoxes = document.querySelectorAll('.photo-box');
+    const checkboxes = document.querySelectorAll('.photo-checkbox');
+
+    selectBtn.addEventListener('click', () => {
+        checkboxes.forEach(cb => cb.style.display = "block");
+        shareBtn.style.display = "inline-block";
+        selectBtn.style.display = "none";
+    });
+
+    // Clicking on image also toggles checkbox
+    photoBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+            const cb = box.querySelector('.photo-checkbox');
+            cb.checked = !cb.checked;
+
+            const checkedCount = document.querySelectorAll('.photo-checkbox:checked').length;
+            shareBtn.disabled = checkedCount === 0;
+        });
+    });
+};
+</script>
+
+</body>
+</html>

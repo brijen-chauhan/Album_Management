@@ -1,0 +1,220 @@
+<?php
+include("../INCLUDE/connection.php");
+
+if (!isset($_SESSION['user_id'])) {
+    die("Please log in first.");
+}
+
+if (!isset($_GET['album_id'])) {
+    die("Invalid request.");
+}
+
+$album_id = intval($_GET['album_id']);
+$user_id = $_SESSION['user_id'];
+
+// Verify album belongs to the logged-in user using prepared statement
+$album_sql = "SELECT * FROM albums WHERE album_id = ? AND user_id = ?";
+$album_stmt = mysqli_prepare($con, $album_sql);
+mysqli_stmt_bind_param($album_stmt, "ii", $album_id, $user_id);
+mysqli_stmt_execute($album_stmt);
+$album_result = mysqli_stmt_get_result($album_stmt);
+
+if (mysqli_num_rows($album_result) == 0) {
+    die("Album not found or access denied.");
+}
+$album_data = mysqli_fetch_assoc($album_result);
+mysqli_stmt_close($album_stmt);
+
+// Handle photo deletion
+if (isset($_GET['delete_photo'])) {
+    $photo_id = intval($_GET['delete_photo']);
+    
+    // Verify photo belongs to this album and user owns the album
+    $photo_sql = "SELECT p.photo_path FROM photos p 
+                  JOIN albums a ON p.album_id = a.album_id 
+                  WHERE p.photo_id = ? AND a.album_id = ? AND a.user_id = ? LIMIT 1";
+    $photo_stmt = mysqli_prepare($con, $photo_sql);
+    mysqli_stmt_bind_param($photo_stmt, "iii", $photo_id, $album_id, $user_id);
+    mysqli_stmt_execute($photo_stmt);
+    $photo_result = mysqli_stmt_get_result($photo_stmt);
+    
+    if ($row = mysqli_fetch_assoc($photo_result)) {
+        // Delete physical file
+        if (file_exists($row['photo_path'])) {
+            unlink($row['photo_path']);
+        }
+        
+        // Delete from database
+        $delete_sql = "DELETE FROM photos WHERE photo_id = ?";
+        $delete_stmt = mysqli_prepare($con, $delete_sql);
+        mysqli_stmt_bind_param($delete_stmt, "i", $photo_id);
+        mysqli_stmt_execute($delete_stmt);
+        mysqli_stmt_close($delete_stmt);
+    }
+    mysqli_stmt_close($photo_stmt);
+    
+    header("Location: add_photos.php?album_id=$album_id");
+    exit();
+}
+
+// Handle photo upload
+if (isset($_POST['upload_photos'])) {
+    $album_dir = "uploads/$album_id";
+    if (!is_dir($album_dir)) {
+        mkdir($album_dir, 0777, true);
+    }
+
+    $upload_count = 0;
+    
+    foreach ($_FILES['photos']['tmp_name'] as $key => $tmp_name) {
+        if ($_FILES['photos']['error'][$key] == 0) {
+            $file_name = basename($_FILES['photos']['name'][$key]);
+            $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+            
+            // Validate file type
+            $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+            if (!in_array($file_ext, $allowed_extensions)) {
+                continue;
+            }
+            
+            // Validate file size (max 5MB)
+            if ($_FILES['photos']['size'][$key] > 5242880) {
+                continue;
+            }
+
+            // Generate unique filename
+            $new_filename = uniqid("img_") . "." . $file_ext;
+            $target_path = "$album_dir/" . $new_filename;
+
+            if (move_uploaded_file($tmp_name, $target_path)) {
+                // Insert using prepared statement
+                $insert_sql = "INSERT INTO photos (album_id, photo_path) VALUES (?, ?)";
+                $insert_stmt = mysqli_prepare($con, $insert_sql);
+                mysqli_stmt_bind_param($insert_stmt, "is", $album_id, $target_path);
+                
+                if (mysqli_stmt_execute($insert_stmt)) {
+                    $upload_count++;
+                }
+                mysqli_stmt_close($insert_stmt);
+            }
+        }
+    }
+
+    echo "<script>alert('$upload_count photo(s) uploaded successfully!'); window.location.href='add_photos.php?album_id=$album_id';</script>";
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Photos</title>
+    <link rel="stylesheet" href="creat.css">
+    <style>
+        body { font-family: Arial; background: #f2f2f2; padding: 40px; min-height: 50vh; }
+        form { background: white; padding: 20px; max-width: 400px; border-radius: 10px; box-shadow: 0 0 8px rgba(0,0,0,0.1); }
+        input[type="file"] { width: 100%; padding: 8px; margin: 10px 0; }
+        button { background: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .gallery { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 15px; }
+        .photo-box { position: relative; width: 150px; height: 150px; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; border: 1px solid #ccc; }
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: red;
+            color: white;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 3px;
+            text-decoration: none;
+        }
+        .delete-btn:hover { background: darkred; }
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li><a href="#">How_To_Use</a></li>
+        <li><a href="#">Contact_Us</a></li>
+        <li>
+            <div class="logo">
+                <img src="profile.png" id="profile-trigger">
+                <div id="dropdown-menu" class="dropdown-menu">
+                    <a href="ajax/update.php" class="dropdown-item">Update</a>
+                    <a href="user_login.php" class="dropdown-item log-out">Log Out</a>
+                </div>
+            </div>
+        </li>
+    </ul>
+</nav>
+
+<h2>Manage Photos in Album: <u><?php echo htmlspecialchars($album_data['album_name']); ?></u></h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <label>Select Photos:</label>
+    <input type="file" name="photos[]" multiple required accept="image/jpeg,image/jpg,image/png,image/gif,image/webp">
+    <p class="file-info">Allowed: JPG, JPEG, PNG, GIF, WEBP (Max 5MB each)</p>
+    <button type="submit" name="upload_photos">Upload</button>
+</form>
+
+<div class="gallery">
+<?php
+// Fetch photos using prepared statement
+$photos_sql = "SELECT * FROM photos WHERE album_id = ? ORDER BY uploaded_at DESC";
+$photos_stmt = mysqli_prepare($con, $photos_sql);
+mysqli_stmt_bind_param($photos_stmt, "i", $album_id);
+mysqli_stmt_execute($photos_stmt);
+$photos_result = mysqli_stmt_get_result($photos_stmt);
+
+if (mysqli_num_rows($photos_result) == 0) {
+    echo "<p>No photos found.</p>";
+}
+
+while ($row = mysqli_fetch_assoc($photos_result)) {
+    $photo_id = intval($row['photo_id']);
+    $photo_path = htmlspecialchars($root . $row['photo_path']);
+    
+    echo "
+    <div class='photo-box'>
+        <img src='$photo_path' alt='photo'>
+        <a class='delete-btn' href='add_photos.php?album_id=$album_id&delete_photo=$photo_id'
+           onclick=\"return confirm('Delete this photo?');\">X</a>
+    </div>";
+}
+mysqli_stmt_close($photos_stmt);
+?>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const trigger = document.getElementById('profile-trigger');
+        const menu = document.getElementById('dropdown-menu');
+
+        trigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            menu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+
+<?php
+mysqli_close($con);
+?>

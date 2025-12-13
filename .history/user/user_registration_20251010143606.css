@@ -1,0 +1,124 @@
+body {
+    background-color: aquamarine;
+    background-image: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.h {
+    display: none;
+}
+
+.form-title {
+    text-align: center;
+    color: #333;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+.container {
+    padding: 30px;
+    width: 350px;
+    height: auto;
+    background-color: antiquewhite;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding-top: 30px;
+}
+input[type="text"], 
+input[type="number"], 
+input[type="email"], 
+input[type="password"], select{
+    background-color: white;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    height: 35px;
+    font-size: 14px;
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+    margin-top: 5px;
+}
+
+P {
+    text-align: left;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    margin-top: 15px;
+    border-bottom: none;
+}
+
+.abc, .bcd, .hij, .cde, .def, .efg, .ghi {
+    width: 100%;
+    text-align: left;
+    margin-top: 0;
+}
+
+
+
+.a1 {
+    width: 100%;
+    padding: 0;
+    margin: 30px 0 10px 0;
+    text-align: center;
+}
+
+.a1 input[type="submit"] {
+    width: 30%;
+    height: 40px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    display: flex;
+    flex-direction: row;
+    align-items: inline;
+    margin: 8px 0;
+    gap: 3px;
+}
+
+.a1 input[type="submit"]:hover {
+    background-color: #218838;
+}
+
+.a1 button{
+     width: 30%;
+    height: 40px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    text-align: center;
+    
+}
+
+a {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 14px;
+    text-align: center;
+    margin: 0;
+    list-style-type: none;
+    display: inline;
+}

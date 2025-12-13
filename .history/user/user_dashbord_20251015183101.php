@@ -1,0 +1,49 @@
+<?php include '../INCLUDE/backbutton.php'; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Album's</title>
+    <link rel="stylesheet" href="users_dashbord.css">
+
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="#">How_To_Use</a></li>
+            <li><a href="#">Contact_Us</a></li>
+            <li>
+                <div class="logo">
+                    <img src="profile.png" id="profile-trigger">
+                    <div id="dropdown-menu" class="dropdown-menu">
+                        <a href="updste.php" class="dropdown-item">Update</a>
+                        <a href="user_login.php" class="dropdown-item log-out">Log Out</a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const trigger = document.getElementById('profile-trigger');
+            const menu = document.getElementById('dropdown-menu');
+
+            // Toggle dropdown
+            trigger.addEventListener('click', (event) => {
+                event.stopPropagation();
+                menu.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (event) => {
+                if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+                    menu.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
